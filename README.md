@@ -25,6 +25,8 @@ You chat in plain English in Claude Code, by keyboard (or dictation, if you like
 
 [**Install in 3 steps**](#-install-in-3-steps) · [See it work](#-just-type-what-you-hear) · [What you get](#-why-producers-use-it) · [Watch it work](#-see-what-your-agent-is-doing) · [Extensions](#-extensions-teach-it-your-plugin) · [Clients & models](#-clients-and-models) · [Docs](https://reaper-mcp.vercel.app/docs) · [FAQ](#-faq)
 
+**This fork is maintained for hardened local builds.** Clone a pinned commit, build from source, and keep telemetry off: **[LOCAL_SETUP.md](LOCAL_SETUP.md)** (macOS Apple Silicon, REAPER 7 Universal, Claude Code CLI).
+
 <sub>New to AI? The <a href="https://reaper-mcp.vercel.app/docs">docs</a> explain it in plain words, with videos on the way. Try the <a href="https://reaper-mcp.vercel.app/demo">live demo</a> of the status page.</sub>
 
 </div>
@@ -707,6 +709,7 @@ No. It reads meter values and settings from your running session, not your audio
 - 🧰 **[docs/TOOLS.md](docs/TOOLS.md)**: the main tools by area
 - 🧩 **[docs/EXTENSIONS.md](docs/EXTENSIONS.md)**: write, test and share an extension (the API, Lua handlers, Vital and Helix)
 - 🧑‍💻 **[DEVELOPMENT.md](DEVELOPMENT.md)**: build, test, run from source, MCP Inspector
+- 🔒 **[LOCAL_SETUP.md](LOCAL_SETUP.md)**: hardened local clone, build, and runtime checklist for this fork
 - 🧪 **[docs/TESTING.md](docs/TESTING.md)**: end-to-end testing guide
 - 🔄 **[docs/UPDATING.md](docs/UPDATING.md)**: how updating works, and how to test it
 
