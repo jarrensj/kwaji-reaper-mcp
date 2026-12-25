@@ -218,7 +218,7 @@ If you later need stem separation, that is `setup-sidecar --with-separation`, st
 ## 4. First session
 
 1. Start REAPER. The bridge starts with it and opens the status page.
-2. Start Claude Code. `/mcp` should list `reaper` as connected.
+2. Start Claude Code. If you're using the `.mcp.json` file, start `claude` in the folder that has it and approve `reaper` when asked. Until then, `claude mcp get reaper` says "Pending approval". After that, `/mcp` should list `reaper` as connected.
 3. Ask something read-only first, for example the project tempo.
 4. Confirm Claude Code prompts before a write or delete you removed from `permissions.allow`.
 
