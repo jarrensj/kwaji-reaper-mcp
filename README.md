@@ -165,8 +165,6 @@ what turns a remote control into an engineer that gets better every session.
 
 ## 🚀 Install in 3 steps
 
-<img src="docs/assets/install-steps.svg" alt="1. Get REAPER, Claude Code and Node.js. 2. Paste one command. 3. Click Run on mcp_bridge.lua in REAPER." width="100%">
-
 ### 1 · Get the apps
 
 | | | |
@@ -177,41 +175,46 @@ what turns a remote control into an engineer that gets better every session.
 | 🧠 **LoreKit** *(recommended)* | the memory, so it learns (add it after; [how](https://reaper-mcp.vercel.app/docs/connect-lorekit)) | [lorekit.io](https://lorekit.io) |
 | ➕ **SWS Extensions** *(optional)* | extra REAPER powers | [sws-extension.org](https://www.sws-extension.org/) |
 
-### 2 · Paste one command
+### 2 · Build it from this repo
 
-Open **Terminal** (macOS/Linux) or **Git Bash** (Windows), then paste:
+Everything runs from your own clone, so the code only changes when you pull and build again.
+Open **Terminal** (macOS/Linux) or **Git Bash** (Windows), quit REAPER, then paste:
 
 ```bash
-git clone https://github.com/mthines/reaper-mcp.git && cd reaper-mcp && ./scripts/install.sh
+git clone https://github.com/jarrensj/kwaji-reaper-mcp.git && cd kwaji-reaper-mcp
+
+# Install the locked dependencies without running their install scripts, then build
+npx -y pnpm@10.28.1 install --frozen-lockfile --ignore-scripts
+npx -y pnpm@10.28.1 build
+
+# Put the bridge into REAPER
+REAPER_MCP_TELEMETRY=0 REAPER_MCP_UPDATE_CHECK=0 node dist/apps/reaper-mcp-server/main.js setup --no-init
+
+# Connect Claude Code to this build, with telemetry and update checks off
+claude mcp add --scope user reaper --env REAPER_MCP_TELEMETRY=0 --env REAPER_MCP_UPDATE_CHECK=0 \
+  -- node "$PWD/dist/apps/reaper-mcp-server/main.js" serve
+
+# Optional: link the mix skills (/mixer, /critique, …) and knowledge into Claude Code
+./scripts/sync-symlinks.sh
 ```
 
-That's it. It installs everything, puts the connector into REAPER and sets up Claude Code.
-Nothing else to install. When a new version is out, the bridge window in REAPER shows an
-**Update** button that does the rest. From a terminal it's `./scripts/update.sh`.
+Claude Code then asks before it uses a REAPER tool. `reaper-mcp init` would connect it too, but it
+pre-approves every tool, including the ones that delete, save and render, so these steps leave it out.
 
-<img src="docs/assets/install-demo.gif" alt="A real run of the install command: green checkmarks for each step, then Done! with the one step left in REAPER." width="100%">
-
-<sub>A real run, recorded by our install test (<code>scripts/test-install.sh</code>). The very first
-download takes about a minute.</sub>
-
-<details>
-<summary><b>Prefer ReaPack for the REAPER side?</b></summary>
-
-In REAPER: **Extensions → ReaPack → Import repositories…**, paste
-`https://github.com/mthines/reaper-mcp/releases/latest/download/index.xml`, then **Browse packages**,
-search `reaper-mcp` and install the three packages (bridge, meters, status page). ReaPack then offers
-updates like any other package. The server and Claude Code side is still
-`npm install -g @mthines/reaper-mcp && reaper-mcp init` (ReaPack can't edit REAPER's startup script or
-turn on its web interface, so run `reaper-mcp setup` once too if you want the bridge to start with REAPER).
-
-</details>
+**Updating:** `git pull`, look over what changed, then run the install, build and `setup` lines again.
+Leave the bridge window's **Update** button alone: it runs `./scripts/install.sh`, which pre-approves every tool.
+The full security checklist is in **[LOCAL_SETUP.md](LOCAL_SETUP.md)**.
 
 ### 3 · Start REAPER
 
-Start REAPER, or restart it if it was open: the installer added the bridge to REAPER's
+Start REAPER, or restart it if it was open: `setup` added the bridge to REAPER's
 startup script, so it starts with REAPER. A small status window opens, showing the bridge
 is live. 🟢 Don't want it starting on its own? Turn off **Settings → Start with REAPER** in
 that window.
+
+The page it opens is served on port `8099` with no password. Set a username and password on that entry
+under **Preferences → Control/OSC/Web**, and turn off **Settings → Privacy → Share usage statistics**
+in the status window: that switch is separate from the server's.
 
 Rather not restart? **Actions → Show action list → Load ReaScript…**, pick **`mcp_bridge.lua`**
 and click **Run**. Running it again stops the bridge.
@@ -223,21 +226,18 @@ and click **Run**. Running it again stops the bridge.
 ```
 
 <details>
-<summary><b>What did the installer just do?</b></summary>
+<summary><b>What did those commands do?</b></summary>
 
 <br>
 
-1. Installed dependencies and built the server, using the package tools that come
-   with Node.js.
+1. Installed the dependencies pinned in `pnpm-lock.yaml` and built the server.
 2. Copied the bridge script, A/B snapshot scripts and meters (LUFS, spectrum,
    correlation, crest factor) into REAPER, and turned on REAPER's web interface for
    the status window.
-3. Linked the mix skills and genre/workflow knowledge into Claude Code.
-4. Registered REAPER with Claude Code for your user, so it works from any folder.
-5. Pre-approved the REAPER tools in Claude Code, so it doesn't ask permission for every knob.
+3. Registered REAPER with Claude Code for your user, so it works from any folder.
+4. Linked the mix skills and genre/workflow knowledge into Claude Code, if you ran the last line.
 
-Check everything any time with `npm run doctor` from the `reaper-mcp` folder. The full
-breakdown is in [docs/REFERENCE.md](docs/REFERENCE.md#installation).
+Check everything any time with `npm run doctor` from the cloned folder.
 
 </details>
 
@@ -250,7 +250,7 @@ what it learns about your plugins and your corrections, in every project. With a
 2. Paste this in a terminal with your key, then restart Claude Code:
 
 ```bash
-claude mcp add --scope user --env LOREKIT_MODE=remote --env LOREKIT_CACHE=on --env LOREKIT_MCP_URL=https://pqokxlhvnosogizsjztg.supabase.co/functions/v1/mcp --env LOREKIT_TOKEN=lk_rw_YOUR_KEY lorekit -- npx -y @lorekit/cli mcp
+claude mcp add --scope user lorekit --env LOREKIT_MODE=remote --env LOREKIT_CACHE=on --env LOREKIT_MCP_URL=https://pqokxlhvnosogizsjztg.supabase.co/functions/v1/mcp --env LOREKIT_TOKEN=lk_rw_YOUR_KEY -- npx -y @lorekit/cli mcp
 ```
 
 3. Type `/mcp` in Claude Code: `reaper` and `lorekit` should both be connected. Then teach it a plugin: `/learn-plugin Soothe2`.
@@ -267,23 +267,23 @@ Step by step, with fixes:
 **No account?** Keep the notes on your own computer instead, as plain files in `~/.lorekit`. One command, then restart your AI app:
 
 ```bash
-reaper-mcp init --lorekit local
+claude mcp add --scope user lorekit --env LOREKIT_MODE=local --env LOREKIT_STORE="$HOME/.lorekit" -- npx -y @lorekit/cli mcp
 ```
 
-It adds a `lorekit` server to every app `init` finds, and leaves any `lorekit` server an app already has alone. Check, inspect and switch: **[Keep LoreKit on your computer](https://reaper-mcp.vercel.app/docs/local-lorekit)**
+Check, inspect and switch: **[Keep LoreKit on your computer](https://reaper-mcp.vercel.app/docs/local-lorekit)**
 
 <details>
 <summary><b>Something not working?</b></summary>
 
 <br>
 
-- **Run `npm run doctor`** in the `reaper-mcp` folder. It checks the bridge, whether it
+- **Run `npm run doctor`** in the cloned folder. It checks the bridge, whether it
   starts with REAPER, the knowledge and the Claude Code config.
 - **Is the bridge running?** The status window shows 🟢 when it is. If not, run
   `mcp_bridge.lua` again from REAPER's action list.
 - **Claude Code doesn't see REAPER?** Install Claude Code first, then run
-  `./scripts/install.sh` again. It registers REAPER with Claude Code.
-- **Newer tools time out after an update?** Run `./scripts/install.sh` again, then click
+  the `claude mcp add` line from step 2 again. It registers REAPER with Claude Code.
+- **Newer tools time out after an update?** Run the `setup` line from step 2 again, then click
   **Restart** in the status window's Settings, or run `mcp_bridge.lua` twice (once to stop it,
   once to start the new copy).
 
@@ -561,7 +561,7 @@ It has no model of its own, so the AI is whichever one your client runs.
 
 | Client | Status |
 |---|---|
-| **Claude Code** | Tested daily. The installer sets it up, and the `/mixer`, `/critique`, `/mastering` and `/editing` skills are written for it. |
+| **Claude Code** | Tested daily. The [install steps](#-install-in-3-steps) set it up, and the `/mixer`, `/critique`, `/mastering` and `/editing` skills are written for it. |
 | **Other MCP clients** (Claude Desktop, Cursor, VS Code, …) | Not tested. The tools work from any client that runs a local stdio server: [config](docs/REFERENCE.md#other-mcp-clients). The skills only load where the client reads `SKILL.md` files. |
 
 **Typed or voice?**
@@ -626,7 +626,7 @@ goes, is in [TELEMETRY.md](TELEMETRY.md).
 <details>
 <summary><b>Do I need to know how to code?</b></summary>
 <br>
-No. You paste one command to install. After that you type in plain words, the way you
+No. You paste a few commands to install. After that you type in plain words, the way you
 would say it to an engineer.
 </details>
 
@@ -723,6 +723,6 @@ Claude Code ⇄ MCP server (TypeScript) ⇄ file IPC ⇄ Lua bridge in REAPER �
 
 **Made for people who'd rather be making music.** 🎶
 
-MIT License
+MIT License · based on [reaper-mcp](https://github.com/mthines/reaper-mcp) by Mads Thines
 
 </div>

@@ -4,7 +4,7 @@ This fork is maintained for **hardened local builds** of `reaper-mcp`: clone a p
 
 The steps below are for **macOS on Apple Silicon**, **REAPER 7 Universal**, and the **Claude Code CLI**. Command names and paths were checked against this repository (`setup`, `init`, `doctor`, `pnpm build`, `~/.claude/settings.json`, REAPER's web interface on port `8099`).
 
-Do **not** use the README one-liner (`./scripts/install.sh`) or `npm install -g @mthines/reaper-mcp` for this path. Those flows install from npm or run dependency lifecycle scripts, and they pre-approve every REAPER tool in Claude Code.
+Do **not** use `./scripts/install.sh` for this path. It runs dependency lifecycle scripts and pre-approves every REAPER tool in Claude Code.
 
 ## What you need
 
@@ -92,10 +92,10 @@ From a clone, `init` writes:
 `init` in a clone does **not** register a user-scope Claude Code server. To use REAPER from any folder, register it yourself and persist both env vars:
 
 ```bash
-claude mcp add --scope user \
+claude mcp add --scope user reaper \
   --env REAPER_MCP_TELEMETRY=0 \
   --env REAPER_MCP_UPDATE_CHECK=0 \
-  reaper -- node "$(pwd)/dist/apps/reaper-mcp-server/main.js" serve
+  -- node "$(pwd)/dist/apps/reaper-mcp-server/main.js" serve
 ```
 
 If a `reaper` server is already registered, remove it first: `claude mcp remove --scope user reaper`.
@@ -165,8 +165,10 @@ If you already had a web interface, `setup` leaves it as it is. Open the same Pr
 After `init`, edit `~/.claude/settings.json`. At minimum, remove:
 
 - `mcp__reaper__run_action` — runs arbitrary REAPER actions
+- `mcp__reaper__run_plan` — runs a list of edits, which can include `run_action` steps
 - `mcp__reaper__save_project` — writes the project file
-- `mcp__reaper__render_project` — renders audio to disk
+- `mcp__reaper__render_project` and `mcp__reaper__render_versions` — render audio to disk
+- `mcp__reaper__snapshot_restore` and `mcp__reaper__clear_envelope` — replace or wipe existing work
 - every delete / remove tool `init` allow-listed:
   - `mcp__reaper__delete_track`
   - `mcp__reaper__delete_media_item`
@@ -222,7 +224,7 @@ If you later need stem separation, that is `setup-sidecar --with-separation`, st
 
 ## 5. Safe upstream updates
 
-Do not run `reaper-mcp update` or `./scripts/update.sh` on this hardened clone. Those paths follow npm or pull and reinstall without the review and `--ignore-scripts` steps below.
+Do not run `reaper-mcp update` or `./scripts/update.sh`, or click **Update** on the bridge page, on this hardened clone. Those paths pull and reinstall without the review and `--ignore-scripts` steps below, and they pre-approve every REAPER tool again.
 
 Add upstream once:
 
@@ -262,7 +264,7 @@ Keep `999fb83` / `v0.122.1` as the last audited pin until a newer commit has bee
 
 ## Related docs
 
-- [README.md](README.md) — product overview and the default (non-hardened) install
+- [README.md](README.md) — product overview and the short version of this install
 - [DEVELOPMENT.md](DEVELOPMENT.md) — edit-reload loop from source
 - [TELEMETRY.md](TELEMETRY.md) — what the default telemetry sends
 - [docs/SAFETY.md](docs/SAFETY.md) — what the agent can change in a session
